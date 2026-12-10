@@ -3,7 +3,7 @@ import "dotenv/config";
 
 export default defineConfig({
   testDir: "./tests",
-  reporter: "list",
+  reporter: [["html", { outputFolder: "playwright-report", open: "never" }]],
   use: {
     baseURL: process.env.TOOLSHOP_URL ?? "https://practicesoftwaretesting.com",
   },
@@ -13,8 +13,4 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  
 });
-module.exports = {
-  reporter: [['html', { outputFolder: 'playwright-report', open: 'never' }]],
-};
