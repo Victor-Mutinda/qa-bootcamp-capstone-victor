@@ -62,7 +62,8 @@ Run these steps in order from a terminal.
 
 | Folder     | What it is for |
 |------------|----------------|
-| `tests/`   | Playwright tests, including a smoke test for the Toolshop home page. |
+| `page/`    | Page objects that keep Toolshop locators and reusable UI actions separate from test cases. |
+| `tests/`   | Playwright tests, including the smoke test and TS-007 product-filter scenario. |
 | `scripts/` | Helper scripts. `check.ts` checks your setup and is run by `npm run check`. |
 
 ## Scripts
@@ -75,6 +76,34 @@ Run these steps in order from a terminal.
 The test in `tests/smoke.spec.ts` navigates to the site root (`/`) and passes when the response is successful (HTTP 2xx). It checks that the home page endpoint responds successfully; it does not check page content or visual rendering.
 
 Playwright uses `TOOLSHOP_URL` as its base URL when set, and otherwise defaults to `https://practicesoftwaretesting.com`. Set `TOOLSHOP_URL` in your `.env` file if you need to use a different site URL.
+
+## TS-004: Filter products by a price range
+
+`tests/TS-004.spec.ts` is an API test for the Toolshop products endpoint. It requests products between prices 5 and 15 and verifies that the response is successful, contains at least one product, and that every returned price is within the inclusive range.
+
+Run TS-004 independently with:
+
+```bash
+npx playwright test tests/TS-004.spec.ts --reporter=line
+```
+
+## TS-007: Combine product search, category and price filters
+
+`tests/TS-007.spec.ts` verifies that Toolshop applies all selected product filters together. The test:
+
+- Searches for `Hammer`.
+- Selects the `Hammer` category.
+- Sets the inclusive price range to 5–15.
+- Verifies that at least one result is returned, every product name contains `Hammer`, and every price is within the selected range.
+- Opens each returned product's detail page and verifies its accessible category badge is `Hammer`. Product cards do not display category information, so this check uses the product-detail UI rather than assuming the selected checkbox proves the result category.
+
+Run TS-007 independently with:
+
+```bash
+npx playwright test tests/TS-007.spec.ts --reporter=line
+```
+
+The reusable page object is in `page/productPage.ts`. It uses accessible role-based locators for the search controls, category checkbox, price-slider handles, and product-detail category badge. The price range is set with keyboard controls and web-first assertions of the slider's ARIA values; no fixed waits are used.
 
 ## Playwright GitHub Actions workflow
 
