@@ -7,7 +7,7 @@ This is the starting point for Week 2 of the QA bootcamp. During the week you wi
 - Postman (API testing)
 - The Toolshop REST API
 
-There are no tests in this repo. You will write them during the week.
+The repo includes a Playwright smoke test that checks the Toolshop home page is reachable.
 
 ## Prerequisites
 
@@ -62,10 +62,22 @@ Run these steps in order from a terminal.
 
 | Folder     | What it is for |
 |------------|----------------|
-| `tests/`   | Your Playwright tests. It is empty for now; you will add tests during the week. |
+| `tests/`   | Playwright tests, including a smoke test for the Toolshop home page. |
 | `scripts/` | Helper scripts. `check.ts` checks your setup and is run by `npm run check`. |
 
 ## Scripts
 
 - `npm run check`: checks your `.env` and that you can reach the Toolshop API.
 - `npm test`: runs the Playwright tests in `tests/`.
+
+## Playwright smoke test
+
+The test in `tests/smoke.spec.ts` navigates to the site root (`/`) and passes when the response is successful (HTTP 2xx). It checks that the home page endpoint responds successfully; it does not check page content or visual rendering.
+
+Playwright uses `TOOLSHOP_URL` as its base URL when set, and otherwise defaults to `https://practicesoftwaretesting.com`. Set `TOOLSHOP_URL` in your `.env` file if you need to use a different site URL.
+
+## Playwright GitHub Actions workflow
+
+The workflow in `.github/workflows/playwright.yml` runs for pushes and pull requests targeting the `main` branch. It checks out the repository, sets up the latest Node.js LTS, installs dependencies with `npm ci`, installs Chromium and its system dependencies, and runs the Playwright tests while generating an HTML report.
+
+The workflow uploads the HTML report as the `playwright-report` artifact even if a test fails. The artifact is retained for seven days; if no report is produced, the upload step ignores the missing files.
