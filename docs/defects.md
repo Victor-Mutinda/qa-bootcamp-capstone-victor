@@ -1,0 +1,5 @@
+# Defect Reports
+
+## No confirmed application defects identified
+
+No confirmed Toolshop application defects were identified during the testing performed for this release. Confidence is reasonable within the scope of the checks executed because the automated tests passed locally, the fresh-clone test suite passed all five tests, and GitHub Actions completed successfully. Testing covered exact product-name search and the combined search, category and price-filter scenario. The API checks also verified that the returned products matched the expected search term and category. However, this does not establish that the entire application is defect-free. Sorting behaviour, performance under different loads, all search edge cases, and mobile and accessibility behaviour were not fully covered. These areas remain testing limitations rather than confirmed defects.
