@@ -1,0 +1,65 @@
+{
+  "projectType": "other",
+  "setup": [
+    {
+      "command": "npm",
+      "args": [
+        "ci"
+      ],
+      "timeoutSeconds": 600
+    }
+  ],
+  "assertions": [
+    {
+      "name": "tsc-no-emit",
+      "kind": "process",
+      "command": "npx",
+      "args": [
+        "tsc",
+        "--noEmit"
+      ],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 180
+    },
+    {
+      "name": "ts-001-ui-search",
+      "kind": "process",
+      "command": "npx",
+      "args": [
+        "playwright",
+        "test",
+        "tests/TS-001-ui.spec.ts",
+        "--reporter=line"
+      ],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 180
+    },
+    {
+      "name": "ts-001-api-search",
+      "kind": "process",
+      "command": "npx",
+      "args": [
+        "playwright",
+        "test",
+        "tests/TS-001-api.spec.ts",
+        "--reporter=line"
+      ],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 180
+    },
+    {
+      "name": "tests-pass",
+      "kind": "process",
+      "command": "npm",
+      "args": [
+        "test"
+      ],
+      "verificationMethod": "test-results",
+      "expected": "0",
+      "timeoutSeconds": 300
+    }
+  ]
+}

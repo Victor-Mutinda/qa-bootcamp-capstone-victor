@@ -31,6 +31,7 @@ jobs:
         env:
           TOOLSHOP_URL: https://practicesoftwaretesting.com
           TOOLSHOP_API_URL: https://api.practicesoftwaretesting.com
+
         run: npx playwright test --reporter=html
 
       - name: Upload Playwright HTML report

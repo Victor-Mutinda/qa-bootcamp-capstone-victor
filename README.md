@@ -77,16 +77,6 @@ The test in `tests/smoke.spec.ts` navigates to the site root (`/`) and passes wh
 
 Playwright uses `TOOLSHOP_URL` as its base URL when set, and otherwise defaults to `https://practicesoftwaretesting.com`. Set `TOOLSHOP_URL` in your `.env` file if you need to use a different site URL.
 
-## TS-004: Filter products by a price range
-
-`tests/TS-004.spec.ts` is an API test for the Toolshop products endpoint. It requests products between prices 5 and 15 and verifies that the response is successful, contains at least one product, and that every returned price is within the inclusive range.
-
-Run TS-004 independently with:
-
-```bash
-npx playwright test tests/TS-004.spec.ts --reporter=line
-```
-
 ## TS-007: Combine product search, category and price filters
 
 `tests/TS-007.spec.ts` verifies that Toolshop applies all selected product filters together. The test:

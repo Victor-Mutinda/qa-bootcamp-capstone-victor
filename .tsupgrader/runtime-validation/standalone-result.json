@@ -1,0 +1,196 @@
+{
+  "planHash": "5ad6288def4c94653d0552a5b1220e105796a89f1738a95dc61757efd06f5322",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-11T05:36:01.2219836Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 8314,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "tsc-no-emit",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "",
+        "durationMs": 3964
+      },
+      {
+        "name": "ts-001-ui-search",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\nRunning 1 test using 1 worker\r\n\r\n[1/1] [chromium] \u203A tests\\TS-001-ui.spec.ts:4:1 \u203A TS-001 UI: Search using an exact product name\r\n  1 passed (6.2s)\r\n",
+        "durationMs": 10347
+      },
+      {
+        "name": "ts-001-api-search",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\nRunning 1 test using 1 worker\r\n\r\n[1/1] [chromium] \u203A tests\\TS-001-api.spec.ts:16:1 \u203A TS-001 API: Search using an exact product name\r\n  1 passed (2.1s)\r\n",
+        "durationMs": 7232
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E test\r\n\u003E playwright test --pass-with-no-tests\r\n\r\n\r\nRunning 5 tests using 2 workers\r\n\r\n[1/5] [chromium] \u203A tests\\TS-001-api.spec.ts:16:1 \u203A TS-001 API: Search using an exact product name\r\n[2/5] [chromium] \u203A tests\\smoke.spec.ts:3:1 \u203A smoke: the Toolshop home page loads\r\n[3/5] [chromium] \u203A tests\\TS-001-ui.spec.ts:4:1 \u203A TS-001 UI: Search using an exact product name\r\n[4/5] [chromium] \u203A tests\\TS-004.spec.ts:4:1 \u203A TS-004: Filter products by a price range\r\n[5/5] [chromium] \u203A tests\\TS-007.spec.ts:4:1 \u203A TS-007: Combine product search, category and price filters\r\n  5 passed (23.4s)\r\n",
+        "durationMs": 26108,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      }
+    ],
+    "executions": [
+      {
+        "source": "setup[0]",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "ci"
+        ],
+        "cwd": "C:\\Users\\victo\\Music\\QA BootCamp\\New\\qa-bootcamp-week2-starter",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v22.14.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.2",
+        "cleanup": {
+          "RootProcessId": 16096,
+          "Completed": true,
+          "ProcessesObserved": 9,
+          "ProcessesTerminated": 0,
+          "Failure": null
+        }
+      },
+      {
+        "source": "tsc-no-emit",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npx.CMD",
+        "args": [
+          "tsc",
+          "--noEmit"
+        ],
+        "cwd": "C:\\Users\\victo\\Music\\QA BootCamp\\New\\qa-bootcamp-week2-starter",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": null,
+        "nodeVersion": null,
+        "packageManager": null,
+        "packageManagerExecutable": null,
+        "packageManagerVersion": null,
+        "cleanup": {
+          "RootProcessId": 15136,
+          "Completed": true,
+          "ProcessesObserved": 8,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "ts-001-ui-search",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npx.CMD",
+        "args": [
+          "playwright",
+          "test",
+          "tests/TS-001-ui.spec.ts",
+          "--reporter=line"
+        ],
+        "cwd": "C:\\Users\\victo\\Music\\QA BootCamp\\New\\qa-bootcamp-week2-starter",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": null,
+        "nodeVersion": null,
+        "packageManager": null,
+        "packageManagerExecutable": null,
+        "packageManagerVersion": null,
+        "cleanup": {
+          "RootProcessId": 6808,
+          "Completed": true,
+          "ProcessesObserved": 14,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "ts-001-api-search",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npx.CMD",
+        "args": [
+          "playwright",
+          "test",
+          "tests/TS-001-api.spec.ts",
+          "--reporter=line"
+        ],
+        "cwd": "C:\\Users\\victo\\Music\\QA BootCamp\\New\\qa-bootcamp-week2-starter",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": null,
+        "nodeVersion": null,
+        "packageManager": null,
+        "packageManagerExecutable": null,
+        "packageManagerVersion": null,
+        "cleanup": {
+          "RootProcessId": 13308,
+          "Completed": true,
+          "ProcessesObserved": 8,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Users\\victo\\Music\\QA BootCamp\\New\\qa-bootcamp-week2-starter",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Program Files\\nodejs\\node.EXE",
+        "nodeVersion": "v22.14.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "packageManagerVersion": "10.9.2",
+        "cleanup": {
+          "RootProcessId": 6052,
+          "Completed": true,
+          "ProcessesObserved": 24,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      }
+    ]
+  }
+}
