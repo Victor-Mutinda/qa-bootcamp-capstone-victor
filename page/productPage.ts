@@ -1,4 +1,9 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import {
+    expect,
+    type APIRequestContext,
+    type Locator,
+    type Page,
+} from "@playwright/test";
 
 export class SearchPage {
     readonly searchInput: Locator;
@@ -9,7 +14,13 @@ export class SearchPage {
     readonly minimumPriceSlider: Locator;
     readonly maximumPriceSlider: Locator;
 
-    constructor(readonly page: Page) {
+    constructor(
+        readonly page: Page,
+        private readonly request: APIRequestContext,
+        private readonly apiBaseUrl =
+            process.env.TOOLSHOP_API_URL ??
+            "https://api.practicesoftwaretesting.com"
+    ) {
         this.searchInput = page.getByRole("textbox", { name: "Search", exact: true });
         this.searchButton = page.getByRole("button", { name: "Search", exact: true });
         this.productCards = page.locator('a[data-test^="product-"]');
@@ -26,7 +37,7 @@ export class SearchPage {
     }
 
     async goto() {
-        await this.page.goto("https://practicesoftwaretesting.com");
+        await this.page.goto("/");
     }
 
     async searchProduct(productName: string) {
@@ -126,18 +137,40 @@ export class SearchPage {
 
         expect(productPaths).not.toHaveLength(0);
 
-        const detailPage = await this.page.context().newPage();
+        for (const productPath of productPaths) {
+            const productId = this.getProductIdFromPath(productPath);
+            const response = await this.request.get(
+                `${this.apiBaseUrl}/products/${encodeURIComponent(productId)}`
+            );
 
-        try {
-            for (const productPath of productPaths) {
-                await detailPage.goto(new URL(productPath, this.page.url()).toString());
-                await expect(
-                    detailPage.getByLabel("category", { exact: true })
-                ).toHaveText(categoryName);
-            }
-        } finally {
-            await detailPage.close();
+            expect(
+                response.status(),
+                `Product ${productId}: expected the product API to return 200.`
+            ).toBe(200);
+
+            const product = (await response.json()) as {
+                category?: { name?: string };
+            };
+
+            expect(
+                product.category?.name,
+                `Product ${productId}: expected category "${categoryName}".`
+            ).toBe(categoryName);
         }
+    }
+
+    private getProductIdFromPath(productPath: string): string {
+        const pathSegments = new URL(productPath, this.page.url())
+            .pathname.split("/")
+            .filter(Boolean);
+        const productSegmentIndex = pathSegments.indexOf("product");
+        const productId = pathSegments[productSegmentIndex + 1];
+
+        if (productSegmentIndex === -1 || productId === undefined) {
+            throw new Error(`Unable to extract a product ID from card link: ${productPath}`);
+        }
+
+        return productId;
     }
 
     private async getSliderValue(slider: Locator, attribute: string): Promise<number> {

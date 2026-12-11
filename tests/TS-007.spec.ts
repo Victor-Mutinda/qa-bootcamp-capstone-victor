@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { SearchPage } from "../page/productPage";
 
-test("TS-007: Combine product search, category and price filters", async ({ page }) => {
-    const productsPage = new SearchPage(page);
+test("TS-007: Combine product search, category and price filters", async ({ page, request }) => {
+    const productsPage = new SearchPage(page, request);
     const searchTerm = "Hammer";
     const categoryName = "Hammer";
     const minimumPrice = 5;
