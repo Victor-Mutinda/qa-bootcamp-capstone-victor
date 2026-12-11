@@ -17,44 +17,51 @@ Install these before you start:
 - [Git](https://git-scm.com/)
 - [VS Code](https://code.visualstudio.com/)
 
-## Setup
+## Getting started
 
-Run these steps in order from a terminal.
+Follow these steps in a terminal. They use the repository's lockfile so everyone installs the same dependency versions.
 
-1. Clone the repo and open the folder:
-
-   ```bash
-   git clone <repo-url>
-   cd qa-bootcamp-week2-starter
-   ```
-
-2. Install the dependencies:
+1. Clone the repository and enter its folder:
 
    ```bash
-   npm install
+   git clone https://github.com/Victor-Mutinda/qa-bootcamp-capstone-victor.git
+   cd qa-bootcamp-capstone-victor
    ```
 
-3. Install the Chromium browser for Playwright:
+   If you are working from your own fork, use its clone URL instead.
+
+2. Install dependencies:
+
+   ```bash
+   npm ci
+   ```
+
+3. Install Playwright's Chromium browser:
 
    ```bash
    npx playwright install chromium
    ```
 
-4. Copy `.env.example` to `.env`:
+   On Linux, if Playwright reports missing system libraries, install them with `npx playwright install --with-deps chromium`.
 
-   ```bash
-   cp .env.example .env
+4. Create your local environment file from the template:
+
+   ```powershell
+   # Windows PowerShell
+   Copy-Item .env.example .env
    ```
 
-   `.env` already contains the Toolshop website URL (`TOOLSHOP_URL`) and the Toolshop API URL (`TOOLSHOP_API_URL`). Only change them if your trainer gives you different URLs.
+   On macOS, Linux, or Git Bash, use `cp .env.example .env`. The provided settings point to the public Toolshop site and API. Only change them if you have been given different URLs.
 
-5. Check that your setup works:
+5. Check the API connection:
 
    ```bash
    npm run check
    ```
 
-   This sends a GET request to the Toolshop API's `/products` endpoint (no login needed). If everything is set up correctly, it prints your Node version, the HTTP status (200), the number of products, and a last line that says `PASS`.
+   This makes an unauthenticated GET request to the API's `/products` endpoint. A successful setup prints HTTP status `200` and ends with `PASS`.
+
+6. Run the tests as described in [Tests](#tests).
 
 > **Warning:** never commit `.env`. It is where your own settings and, later in the course, your secrets (keys, tokens, passwords) live. It is listed in `.gitignore` so Git ignores it. Do not remove it from there.
 
@@ -63,37 +70,69 @@ Run these steps in order from a terminal.
 | Folder     | What it is for |
 |------------|----------------|
 | `page/`    | Page objects that keep Toolshop locators and reusable UI actions separate from test cases. |
-| `tests/`   | Playwright tests, including the smoke test and TS-007 product-filter scenario. |
+| `tests/`   | Playwright UI and API tests. |
 | `scripts/` | Helper scripts. `check.ts` checks your setup and is run by `npm run check`. |
 
 ## Scripts
 
 - `npm run check`: checks your `.env` and that you can reach the Toolshop API.
-- `npm test`: runs the Playwright tests in `tests/`.
+- `npm test`: runs the complete Playwright test suite in `tests/`.
+- `npx tsc --noEmit`: type-checks the TypeScript files without emitting build output.
 
-## Playwright smoke test
+## Tests
 
-The test in `tests/smoke.spec.ts` navigates to the site root (`/`) and passes when the response is successful (HTTP 2xx). It checks that the home page endpoint responds successfully; it does not check page content or visual rendering.
+All tests use Playwright and can be run together with `npm test` or individually with the commands below. The UI tests use the Chromium project configured in [playwright.config.ts](./playwright.config.ts).
 
-Playwright uses `TOOLSHOP_URL` as its base URL when set, and otherwise defaults to `https://practicesoftwaretesting.com`. Set `TOOLSHOP_URL` in your `.env` file if you need to use a different site URL.
+| Test file | What it checks |
+| --- | --- |
+| [tests/smoke.spec.ts](./tests/smoke.spec.ts) | The Toolshop home page responds successfully. It checks the HTTP response, not page content or visual rendering. |
+| [tests/TS-001-ui.spec.ts](./tests/TS-001-ui.spec.ts) | Searches for `Combination Pliers` in the UI and checks that a visible result has that exact name. |
+| [tests/TS-001-api.spec.ts](./tests/TS-001-api.spec.ts) | Searches the API for `Combination Pliers` and checks for a product with that exact name. |
+| [tests/TS-004.spec.ts](./tests/TS-004.spec.ts) | Checks that API products returned for the price range 5–15 are within that range. |
+| [tests/TS-007.spec.ts](./tests/TS-007.spec.ts) | Combines a `Hammer` search, category filter, and 5–15 price range, then verifies result names, prices, and product categories. |
 
-## TS-007: Combine product search, category and price filters
+### Run all tests
 
-`tests/TS-007.spec.ts` verifies that Toolshop applies all selected product filters together. The test:
-
-- Searches for `Hammer`.
-- Selects the `Hammer` category.
-- Sets the inclusive price range to 5–15.
-- Verifies that at least one result is returned, every product name contains `Hammer`, and every price is within the selected range.
-- Opens each returned product's detail page and verifies its accessible category badge is `Hammer`. Product cards do not display category information, so this check uses the product-detail UI rather than assuming the selected checkbox proves the result category.
-
-Run TS-007 independently with:
+Run the full suite:
 
 ```bash
-npx playwright test tests/TS-007.spec.ts --reporter=line
+npm test
 ```
 
-The reusable page object is in `page/productPage.ts`. It uses accessible role-based locators for the search controls, category checkbox, price-slider handles, and product-detail category badge. The price range is set with keyboard controls and web-first assertions of the slider's ARIA values; no fixed waits are used.
+For readable output in the terminal, run:
+
+```bash
+npx playwright test --reporter=line
+```
+
+### Run one test
+
+Run an individual test file with `npx playwright test <test-file> --reporter=line`, for example:
+
+```bash
+npx playwright test tests/TS-001-ui.spec.ts --reporter=line
+npx playwright test tests/TS-001-api.spec.ts --reporter=line
+npx playwright test tests/TS-004.spec.ts --reporter=line
+npx playwright test tests/TS-007.spec.ts --reporter=line
+npx playwright test tests/smoke.spec.ts --reporter=line
+```
+
+### Type-check the project
+
+After running the tests, check TypeScript compilation:
+
+```bash
+npx tsc --noEmit
+```
+
+The reusable search page object is in [page/productPage.ts](./page/productPage.ts). It contains accessible locators and actions used by the search and filtering UI tests.
+
+## Environment variables
+
+- `TOOLSHOP_URL` sets the Playwright website base URL. It defaults to `https://practicesoftwaretesting.com`.
+- `TOOLSHOP_API_URL` sets the API base URL used by `npm run check` and the TS-001 API test. The TS-001 API test defaults to `https://api.practicesoftwaretesting.com` if the variable is unset.
+
+The exact-name search tests depend on `Combination Pliers` being available in the Toolshop catalogue. The tests access the public site and API, so an internet connection and availability of those services are required.
 
 ## Playwright GitHub Actions workflow
 
