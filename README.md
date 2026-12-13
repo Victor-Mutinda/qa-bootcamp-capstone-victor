@@ -1,11 +1,5 @@
-# QA Bootcamp Week 2 Starter
+# QA Bootcamp Week 4 - Capstone Repo - Starter
 
-This is the starting point for Week 2 of the QA bootcamp. During the week you will use it to practise:
-
-- TypeScript
-- Playwright (UI testing)
-- Postman (API testing)
-- The Toolshop REST API
 
 The repo includes a Playwright suite for a home-page smoke check, exact-name product search, API price filtering, and combined UI search/category/price filtering.
 
