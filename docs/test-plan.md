@@ -2,9 +2,9 @@
 
 **Project:** Toolshop Release 2.4  
 **Testing focus:** Product search, filtering and sorting  
-**Test approach:** Manual exploratory testing and automated UI/API testing  
+**Test approach:** Playwright UI/API automation; manual execution is not recorded
 **Environment:** Live Toolshop application and API  
-**Status:** Draft – pending product owner clarification
+**Execution status:** Five automated tests implemented and passing during fresh-clone verification. Automated scenario coverage includes TS-001, TS-004 and TS-007. No hand-executed scenario results are recorded.
 
 ---
 
@@ -34,29 +34,39 @@ Targeted exploratory checks will also cover brand and sustainability filters bec
 | Load and stress testing | The available environment and time do not support comprehensive performance testing. |
 | Backend code and database implementation testing | Source code and direct database access are unavailable. Testing will focus on externally observable behaviour. |
 
-## 3. Assumptions
+## 3. Product Owner Clarifications and Remaining Assumptions
 
-The following assumptions will guide test design until the product owner provides clarification.
+The initial assumptions were reviewed against the Product Owner's clarifications. Confirmed behaviours are documented as requirements, while unresolved points remain assumptions or open questions.
 
-| No. | Area | Assumption |
+### 3.1 Confirmed Product Owner Clarifications
+
+| No. | Area | Confirmed behaviour |
 |---:|---|---|
-| 1 | Search | Search matches product names only, not categories or brands. |
-| 2 | Search | Search is case-insensitive and ignores leading and trailing spaces. |
-| 3 | Search | Partial product-name matches should be returned. |
-| 4 | Category filtering | Selecting a category returns only products belonging to that category. |
-| 5 | Combined filters | Filters selected across different groups use AND logic. |
-| 6 | Multiple selections | Multiple options within the same filter group use OR logic. |
-| 7 | Price filtering | Minimum and maximum price boundaries are inclusive. |
-| 8 | Price filtering | The minimum price should not exceed the maximum price. Invalid ranges should be handled clearly. |
-| 9 | Sorting | Name and price sorting work in ascending and descending order. |
-| 10 | Sorting | Products with identical names or prices retain a consistent order. |
-| 11 | Combined operations | Search, filtering and sorting work together without incorrectly overriding one another. |
-| 12 | No results | The application displays a clear message when no products match. |
-| 13 | Performance | Search, filtering and sorting should complete within a response-time threshold to be confirmed by the product owner. |
-| 14 | API/UI consistency | Equivalent UI and API operations return consistent products and ordering. |
-| 15 | Environment | The live application and API are representative of Release 2.4. This cannot currently be independently verified. |
+| 1 | Search | Search is case-insensitive. |
+| 2 | Search | Partial matches are supported anywhere within a product name. |
+| 3 | Search | Leading and trailing spaces are ignored. |
+| 4 | Search | Special characters are treated as plain text and must not break the page. |
+| 5 | Search | An empty search displays the full product catalogue. |
+| 6 | Price filtering | Minimum and maximum price boundaries are inclusive. |
+| 7 | Combined filters | Filters selected across different groups use AND logic. |
+| 8 | Sorting | Sorting applies to all matching results, not only the products displayed on the current page. |
+| 9 | Sorting | When products have equal prices, alphabetical product name is the assumed tie-break order; this was not explicitly confirmed by the Product Owner. |
+| 10 | No results | A clear message should be displayed when no products match the search or selected filters. |
+| 11 | Performance | Search, filtering and sorting should take approximately 2 seconds under normal conditions. |
 
-These assumptions will be reviewed against the product owner's answers before finalising expected results.
+### 3.2 Remaining Assumptions and Open Questions
+
+| No. | Area | Remaining assumption or clarification needed |
+|---:|---|---|
+| 1 | Search scope | Search is assumed to match product names only, not categories or brands. This has not been explicitly confirmed. |
+| 2 | Multiple filter selections | Multiple selections within the same filter group are assumed to use OR logic. This has not been confirmed. |
+| 3 | Price filtering | The application is expected to handle a minimum price greater than the maximum price clearly. The expected behaviour has not been specified. |
+| 4 | Sorting | Products with identical names are expected to retain a consistent order. The tie-break behaviour has not been confirmed. |
+| 5 | Environment | The live application and API are being used as a stand-in for Release 2.4. Their representation of the final release has not been independently verified. |
+
+### 3.3 Scope Limitations
+
+The maximum permitted search-term length, mobile-specific behaviour and accessibility expectations have not been clarified. These areas are therefore not included in the current testing scope.
 
 ## 4. Risks
 
@@ -76,21 +86,23 @@ Risks are ranked by their potential likelihood and impact on shoppers and the bu
 
 ## 5. Scenarios
 
-The following scenarios prioritise the highest-risk functionality. Expected results are linked to the brief, API documentation or stated assumptions.
+The execution status below reflects the automated tests currently implemented in `tests/`. A scenario marked partially automated has only some of its expected behaviours covered by automation. No scenarios are marked as manually passed because no manual execution evidence has been recorded.
 
-| ID | Scenario | Steps | Expected result | Source of expected result | Type | Automate? |
-|---|---|---|---|---|---|---|
-| TS-001 | Search using an exact product name. | Search for an existing product name in the UI and API using the same search term. Compare the returned products. | Both return the matching product. | Brief and API documentation | UI + API | Yes |
-| TS-002 | Search using partial names, different letter cases, surrounding spaces and special characters. | Search using part of a product name, uppercase/lowercase variations, special characters and leading/trailing spaces in the UI and API. Also submit an empty search and a term with no matching product. | Partial matches are returned regardless of case; surrounding spaces are ignored; special characters are treated as plain text without breaking the page; an empty search displays the full catalogue; and a search with no matches displays a clear message. | Product Owner's answers | UI + API | Yes |
-| TS-003 | Filter products by category. | Select a category in the UI and apply its corresponding category ID through the API. Compare the returned products. | Every returned product belongs to the selected category, and the UI and API results agree. | Brief and API documentation | UI + API | Yes |
-| TS-004 | Filter products by a price range. | Apply minimum and maximum prices in the UI and use the documented price-range parameter in the API. Include products whose prices equal the minimum and maximum boundaries. | Returned products fall within the selected price range, including both minimum and maximum boundaries. | Brief, API documentation and Product Owner's answers | UI + API | Yes |
-| TS-005 | Sort products by name and price. | Test Name (A–Z), Name (Z–A), Price (Low–High) and Price (High–Low) in the UI and apply the corresponding sorting parameters through the API. Verify ordering across all results, including products on subsequent pages. | Products appear in the correct selected order across all matching results, not just the visible page. Products with equal prices follow the documented alphabetical-name assumption. | Brief, API documentation and Product Owner's answers; assumption for equal-price ordering | UI + API | Yes |
-| TS-006 | Combine category and brand filters. | Select a category and brand together in the UI. Verify the category and brand of every returned product. | Every returned product belongs to the selected category and brand. | Exploration and assumption; not explicitly confirmed by the PO | UI | No – initially manual |
-| TS-007 | Combine product search, category and price filters. | Enter a product-name search term, select a category and apply a minimum and maximum price in the UI. Inspect the returned products. | Every returned product matches the search term, belongs to the selected category and falls within the selected price range. All selected conditions apply together. | Product Owner's answers | UI | Yes |
-| TS-008 | Combine category and price filters with sorting. | Select a category, apply a price range and sort the results by price in the UI. Check the ordering across all matching results. | All returned products satisfy the category and price conditions and appear in the selected price order across all results. | Brief and Product Owner's answers | UI | Yes |
-| TS-009 | Measure search, filtering and sorting response times. | Perform representative search, filtering and sorting operations in the UI and API. Record the time taken for each operation under normal conditions. | Each operation completes within approximately 2 seconds under normal conditions. | Product Owner's answers | UI + API | No – initially manual |
+| ID | Scenario | Steps | Expected result | Source of expected result | Type | Execution status | Hand-test status |
+|---|---|---|---|---|---|---|---|
+| TS-001 | Search using an exact product name. | Search for an existing product name in the UI and API using the same search term. | Both return the matching product. | Brief and API documentation | UI + API | Automated: separate UI and API exact-name tests pass. Cross-layer result comparison is not implemented. | Not recorded |
+| TS-002 | Search using partial names, different letter cases, surrounding spaces and special characters. | Search using partial names, case variations, special characters, leading/trailing spaces, an empty search and a term with no matching product. | Partial matches are returned regardless of case; spaces are ignored; special characters do not break the page; empty search displays the full catalogue; no matches produce a clear message. | Product Owner's answers | UI + API | Skipped | Not recorded |
+| TS-003 | Filter products by category. | Select a category in the UI and verify the category of returned products. | Every returned product belongs to the selected category. | Brief and API documentation | UI + API | Partially automated within TS-007. Category selection is performed in the UI and category membership is verified through individual product API responses. No standalone category test or full UI/API comparison. | Not recorded |
+| TS-004 | Filter products by a price range. | Apply minimum and maximum prices and verify returned product prices. | Returned products fall within the selected price range, including both boundaries. | Brief, API documentation and Product Owner's answers | UI + API | Partially automated: API price-range test implemented and passed. UI price filtering is also exercised within TS-007, but standalone UI boundary coverage is not implemented. | Not recorded |
+| TS-005 | Sort products by name and price. | Test Name (A–Z), Name (Z–A), Price (Low–High) and Price (High–Low), including subsequent pages. | Products appear in the correct order across all matching results. Equal-price ordering follows the documented assumption. | Brief, API documentation and Product Owner's answers; assumption for equal-price ordering | UI + API | Skipped | Not recorded |
+| TS-006 | Combine category and brand filters. | Select a category and brand together in the UI. Verify both attributes of every returned product. | Every returned product belongs to the selected category and brand. | Exploration and assumption; not explicitly confirmed by the PO | UI | Skipped | Not recorded |
+| TS-007 | Combine product search, category and price filters. | Enter a product-name search term, select a category and apply a minimum and maximum price in the UI. Verify the returned products. | Every returned product matches the search term, belongs to the selected category and falls within the selected price range. | Product Owner's answers | UI + API | Automated: UI verifies matching product names and inclusive price range. Individual product API requests verify category membership. | Not recorded |
+| TS-008 | Combine category and price filters with sorting. | Select a category, apply a price range and sort the results by price. Check ordering across all matching results. | All products satisfy the category and price conditions and appear in the selected price order. | Brief and Product Owner's answers | UI | Skipped | Not recorded |
+| TS-009 | Measure search, filtering and sorting response times. | Perform representative search, filtering and sorting operations and record response times. | Each operation completes within approximately 2 seconds under normal conditions. | Product Owner's answers | UI + API | Skipped | Not recorded |
 
-**Automation priority:** Automate the repeatable functional checks first, particularly search, price filtering, category filtering and sorting. Performance observations will initially be manual because an agreed response-time threshold is not yet available.
+**Implemented coverage:** The automated suite contains five tests: two TS-001 tests (UI and API), one TS-004 API test, one TS-007 combined UI/API test and one homepage smoke test. Five tests passed during fresh-clone verification.
+
+**Remaining work:** TS-002, TS-005, TS-006, TS-008 and TS-009 were not implemented or recorded as manually executed. TS-003 has partial coverage through TS-007. TS-004 has API automation and is also exercised through the combined UI scenario TS-007. No manual scenario results are currently recorded.
 
 ## 6. Test data and environment
 

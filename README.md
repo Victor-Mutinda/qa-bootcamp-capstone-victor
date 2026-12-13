@@ -7,7 +7,7 @@ This is the starting point for Week 2 of the QA bootcamp. During the week you wi
 - Postman (API testing)
 - The Toolshop REST API
 
-The repo includes a Playwright smoke test that checks the Toolshop home page is reachable.
+The repo includes a Playwright suite for a home-page smoke check, exact-name product search, API price filtering, and combined UI search/category/price filtering.
 
 ## Prerequisites
 
@@ -81,49 +81,35 @@ Follow these steps in a terminal. They use the repository's lockfile so everyone
 
 ## Tests
 
-All tests use Playwright and can be run together with `npm test` or individually with the commands below. The UI tests use the Chromium project configured in [playwright.config.ts](./playwright.config.ts).
+### Run the tests
 
-| Test file | What it checks |
-| --- | --- |
-| [tests/smoke.spec.ts](./tests/smoke.spec.ts) | The Toolshop home page responds successfully. It checks the HTTP response, not page content or visual rendering. |
-| [tests/TS-001-ui.spec.ts](./tests/TS-001-ui.spec.ts) | Searches for `Combination Pliers` in the UI and checks that a visible result has that exact name. |
-| [tests/TS-001-api.spec.ts](./tests/TS-001-api.spec.ts) | Searches the API for `Combination Pliers` and checks for a product with that exact name. |
-| [tests/TS-004.spec.ts](./tests/TS-004.spec.ts) | Checks that API products returned for the price range 5–15 are within that range. |
-| [tests/TS-007.spec.ts](./tests/TS-007.spec.ts) | Combines a `Hammer` search, category filter, and 5–15 price range, then verifies result names, prices, and product categories. |
-
-### Run all tests
-
-Run the full suite:
+From the repository root, run these three commands:
 
 ```bash
+npm ci
+npx playwright install chromium
 npm test
 ```
 
-For readable output in the terminal, run:
+The UI tests run in Chromium. They use the public Toolshop site and API, so an internet connection and availability of those services are required. No local `.env` file is required for the default URLs.
 
-```bash
-npx playwright test --reporter=line
-```
+### Coverage
 
-### Run one test
+The suite currently contains five automated tests:
 
-Run an individual test file with `npx playwright test <test-file> --reporter=line`, for example:
+| Test file | Coverage |
+| --- | --- |
+| [tests/smoke.spec.ts](./tests/smoke.spec.ts) | The home page responds successfully; this does not verify page content or rendering. |
+| [tests/TS-001-ui.spec.ts](./tests/TS-001-ui.spec.ts) | Searches the UI for `Combination Pliers` and verifies the first visible result has that exact name. |
+| [tests/TS-001-api.spec.ts](./tests/TS-001-api.spec.ts) | Searches the API for `Combination Pliers` and verifies an exact-name match is present. This is a separate API check, not a comparison with the UI result. |
+| [tests/TS-004.spec.ts](./tests/TS-004.spec.ts) | Verifies the API returns products within the inclusive 5–15 price range. |
+| [tests/TS-007.spec.ts](./tests/TS-007.spec.ts) | Combines a `Hammer` UI search, category filter, and 5–15 price range; verifies displayed names and prices and checks each result's category through the API. |
 
-```bash
-npx playwright test tests/TS-001-ui.spec.ts --reporter=line
-npx playwright test tests/TS-001-api.spec.ts --reporter=line
-npx playwright test tests/TS-004.spec.ts --reporter=line
-npx playwright test tests/TS-007.spec.ts --reporter=line
-npx playwright test tests/smoke.spec.ts --reporter=line
-```
+This is a focused suite, not full product coverage. It does not currently test partial/case/whitespace search variations, standalone category filtering, brand filtering, sorting, performance, load, mobile or accessibility behavior, or a full UI/API result comparison. The related scenario-by-scenario execution status is in [docs/test-plan.md](./docs/test-plan.md).
 
-### Type-check the project
+### Known defects and expected failures
 
-After running the tests, check TypeScript compilation:
-
-```bash
-npx tsc --noEmit
-```
+No confirmed application defects or expected-failing tests are currently documented. The current five-test suite passed when run during this update. Coverage gaps listed above are untested areas, not known defects; see [docs/defects.md](./docs/defects.md) for the defect assessment.
 
 The reusable search page object is in [page/productPage.ts](./page/productPage.ts). It contains accessible locators and actions used by the search and filtering UI tests.
 
